@@ -204,7 +204,6 @@
 
 <div class="container">
 
-  <!-- About Section -->
   <div class="card" id="about">
     <h2>About Our Institute</h2>
     <p>
@@ -214,7 +213,6 @@
     </p>
   </div>
 
-  <!-- Upgraded Course Section -->
   <div class="card" id="courses">
     <h2>Courses Offered</h2>
     <p>Select your track to join our targeted dynamic online batches:</p>
@@ -226,7 +224,6 @@
     </div>
   </div>
 
-  <!-- Features Section -->
   <div class="card">
     <h2>Why Choose Us?</h2>
     <ul class="why-list">
@@ -237,7 +234,6 @@
     </ul>
   </div>
 
-  <!-- Active Admission Inquiry Form -->
   <div class="card">
     <h2>Online Admission Inquiry</h2>
     <form id="studentInquiryForm" onsubmit="sendInquiry(event)">
@@ -245,16 +241,33 @@
         <label for="studentName">Student Name:</label>
         <input type="text" id="studentName" placeholder="Enter student's full name" required>
       </div>
-            <div class="form-group">
+      
+      <div class="form-group">
         <label for="MobileNumber">Contact Number:</label>
-        <input type="number" id="MobileNumber" placeholder="Enter Mobile Number" required>
-          
+        <input 
+          type="tel" 
+          id="MobileNumber" 
+          placeholder="Enter 10-Digit Mobile Number" 
+          pattern="[0-9]{10}" 
+          maxlength="10" 
+          title="Please enter exactly 10 digits." 
+          required
+        >
       </div>
-           <div class="form-group">
-        <label for="EmailId">Email id:</label>
-        <input type="email" id="Emailid" placeholder="Enter Email id" required>
+      
+      <div class="form-group">
+        <label for="Emailid">Email id:</label>
+        <input 
+          type="email" 
+          id="Emailid" 
+          placeholder="Enter Email id (Must contain at least one number)" 
+          pattern="^(?=.*[0-9])[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" 
+          title="Your email ID must contain at least one numerical digit (0-9)." 
+          required
+        >
       </div>
-           <div class="form-group">
+
+      <div class="form-group">
         <label for="studentClass">Select Class / Stream:</label>
         <select id="studentClass" required>
           <option value="" disabled selected>Choose your class</option>
@@ -267,7 +280,6 @@
     </form>
   </div>
 
-  <!-- Contact/Connect Section -->
   <div class="card" id="contact">
     <h2>Contact Details</h2>
     <p><span class="highlight">Location Base:</span> Mehdipatnam, Hyderabad </p>
@@ -275,7 +287,6 @@
     
     <div class="btn-group">
       <a class="btn btn-call" href="tel:9391397633">📞 Call Now</a>
-      <!-- Live WhatsApp Chat link pre-filled with a greeting message -->
       <a class="btn btn-whatsapp" href="https://wa.me/919391397633?text=Hello%20Sir,%20I%20am%20interested%20in%20joining%20your%20online%20Mathematics%20and%20Physics%20classes." target="_blank">💬 WhatsApp Chat</a>
     </div>
   </div>
@@ -287,13 +298,31 @@
 </footer>
 
 <script>
-  // Simple functional feedback for submission
+  // Captures form data and sends it directly to your WhatsApp
   function sendInquiry(event) {
     event.preventDefault();
+    
+    // 1. Gather values from form inputs
     const name = document.getElementById('studentName').value;
+    const mobile = document.getElementById('MobileNumber').value;
+    const email = document.getElementById('Emailid').value;
     const course = document.getElementById('studentClass').value;
     
-    alert(`Thank you ${name}! Your interest in "${course}" has been noted. We will reach out to you on your preferred call line immediately.`);
+    // 2. Format a professional message layout for WhatsApp
+    const message = `Hello Sir,%0A` +
+                    `I have submitted an admission inquiry via the website:%0A%0A` +
+                    `*Student Name:* ${encodeURIComponent(name)}%0A` +
+                    `*Contact Number:* ${encodeURIComponent(mobile)}%0A` +
+                    `*Email ID:* ${encodeURIComponent(email)}%0A` +
+                    `*Class/Stream:* ${encodeURIComponent(course)}`;
+    
+    // 3. Formulate the official WhatsApp API link
+    const whatsappUrl = `https://wa.me/919391397633?text=${message}`;
+    
+    // 4. Open WhatsApp in a new tab
+    window.open(whatsappUrl, '_blank');
+    
+    // 5. Instantly clear the form so it is ready for another user
     document.getElementById('studentInquiryForm').reset();
   }
 </script>
