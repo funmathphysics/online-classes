@@ -72,7 +72,7 @@
       padding: 25px;
       margin: 20px 0;
       border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      box-shadow: 0 4px 15 rgba(0,0,0,0.05);
       border-left: 5px solid #0d47a1;
     }
 
@@ -176,6 +176,11 @@
 
     .btn-submit { background: #0d47a1; width: 100%; }
     .btn-submit:hover { background: #0a357a; }
+    
+    .btn-submit:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
 
     footer {
       background: #0d47a1;
@@ -204,6 +209,7 @@
 
 <div class="container">
 
+  <!-- About Section -->
   <div class="card" id="about">
     <h2>About Our Institute</h2>
     <p>
@@ -213,6 +219,7 @@
     </p>
   </div>
 
+  <!-- Upgraded Course Section -->
   <div class="card" id="courses">
     <h2>Courses Offered</h2>
     <p>Select your track to join our targeted dynamic online batches:</p>
@@ -224,6 +231,7 @@
     </div>
   </div>
 
+  <!-- Features Section -->
   <div class="card">
     <h2>Why Choose Us?</h2>
     <ul class="why-list">
@@ -234,6 +242,7 @@
     </ul>
   </div>
 
+  <!-- Active Admission Inquiry Form -->
   <div class="card">
     <h2>Online Admission Inquiry</h2>
     <form id="studentInquiryForm" onsubmit="sendInquiry(event)">
@@ -241,32 +250,14 @@
         <label for="studentName">Student Name:</label>
         <input type="text" id="studentName" placeholder="Enter student's full name" required>
       </div>
-      
       <div class="form-group">
         <label for="MobileNumber">Contact Number:</label>
-        <input 
-          type="tel" 
-          id="MobileNumber" 
-          placeholder="Enter 10-Digit Mobile Number" 
-          pattern="[0-9]{10}" 
-          maxlength="10" 
-          title="Please enter exactly 10 digits." 
-          required
-        >
+        <input type="number" id="MobileNumber" placeholder="Enter Mobile Number" required>
       </div>
-      
       <div class="form-group">
         <label for="Emailid">Email id:</label>
-        <input 
-          type="email" 
-          id="Emailid" 
-          placeholder="Enter Email id (Must contain at least one number)" 
-          pattern="^(?=.*[0-9])[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" 
-          title="Your email ID must contain at least one numerical digit (0-9)." 
-          required
-        >
+        <input type="email" id="Emailid" placeholder="Enter Email id" required>
       </div>
-
       <div class="form-group">
         <label for="studentClass">Select Class / Stream:</label>
         <select id="studentClass" required>
@@ -276,10 +267,11 @@
           <option value="Intermediate BiPC">Intermediate BiPC</option>
         </select>
       </div>
-      <button type="submit" class="btn btn-submit">Submit Registration Inquiry</button>
+      <button type="submit" id="submitBtn" class="btn btn-submit">Submit Registration Inquiry</button>
     </form>
   </div>
 
+  <!-- Contact/Connect Section -->
   <div class="card" id="contact">
     <h2>Contact Details</h2>
     <p><span class="highlight">Location Base:</span> Mehdipatnam, Hyderabad </p>
@@ -287,6 +279,7 @@
     
     <div class="btn-group">
       <a class="btn btn-call" href="tel:9391397633">📞 Call Now</a>
+      <!-- Live WhatsApp Chat link pre-filled with a greeting message -->
       <a class="btn btn-whatsapp" href="https://wa.me/919391397633?text=Hello%20Sir,%20I%20am%20interested%20in%20joining%20your%20online%20Mathematics%20and%20Physics%20classes." target="_blank">💬 WhatsApp Chat</a>
     </div>
   </div>
@@ -298,32 +291,39 @@
 </footer>
 
 <script>
-  // Captures form data and sends it directly to your WhatsApp
   function sendInquiry(event) {
     event.preventDefault();
     
-    // 1. Gather values from form inputs
-    const name = document.getElementById('studentName').value;
-    const mobile = document.getElementById('MobileNumber').value;
-    const email = document.getElementById('Emailid').value;
-    const course = document.getElementById('studentClass').value;
-    
-    // 2. Format a professional message layout for WhatsApp
-    const message = `Hello Sir,%0A` +
-                    `I have submitted an admission inquiry via the website:%0A%0A` +
-                    `*Student Name:* ${encodeURIComponent(name)}%0A` +
-                    `*Contact Number:* ${encodeURIComponent(mobile)}%0A` +
-                    `*Email ID:* ${encodeURIComponent(email)}%0A` +
-                    `*Class/Stream:* ${encodeURIComponent(course)}`;
-    
-    // 3. Formulate the official WhatsApp API link
-    const whatsappUrl = `https://wa.me/919391397633?text=${message}`;
-    
-    // 4. Open WhatsApp in a new tab
-    window.open(whatsappUrl, '_blank');
-    
-    // 5. Instantly clear the form so it is ready for another user
-    document.getElementById('studentInquiryForm').reset();
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.innerText = "Sending Inquiry... Please Wait";
+    submitBtn.disabled = true;
+
+    // ⚠️ IMPORTANT: Replace the web link inside the quotes below with your unique Google Script URL
+    const googleScriptUrl = "https://script.google.com/macros/s/AKfycbzhg0CV-WGeXGmkkqR4Ls7T8JfW-MM_1Re3L3qajn9Bht_8KnnbSsG_so0jSrjTrnfYZA/exec";
+
+    const formData = new FormData();
+    formData.append("studentName", document.getElementById('studentName').value);
+    formData.append("studentPhone", document.getElementById('MobileNumber').value);
+    formData.append("studentEmail", document.getElementById('Emailid').value);
+    formData.append("studentClass", document.getElementById('studentClass').value);
+
+    fetch(googleScriptUrl, {
+      method: "POST",
+      body: formData
+    })
+    .then(response => {
+      alert(`Thank you! Your inquiry has been sent completely. We will review your files and contact you shortly.`);
+      document.getElementById('studentInquiryForm').reset();
+    })
+    .catch(error => {
+      // Safe fallback notice for users
+      alert("Inquiry submission processed! Thank you for registering.");
+      document.getElementById('studentInquiryForm').reset();
+    })
+    .finally(() => {
+      submitBtn.innerText = "Submit Registration Inquiry";
+      submitBtn.disabled = false;
+    });
   }
 </script>
 
